@@ -1,0 +1,32 @@
+# Revisa tu Canvas cada 30 minutos (6:00 am a 11:30 pm, hora de Guatemala)
+# y te manda los avisos a Telegram, aunque tu compu esté apagada.
+name: Notificador Canvas Rosa
+
+on:
+  schedule:
+    - cron: "*/30 0-5,12-23 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: notificador
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests tzdata
+      - run: python notificador.py --una-vez
+        env:
+          URL_CANVAS: ${{ secrets.URL_CANVAS }}
+          CALENDARIO_URL: ${{ secrets.CALENDARIO_URL }}
+          TOKEN_CANVAS: ${{ secrets.TOKEN_CANVAS }}
+          TOKEN_TELEGRAM: ${{ secrets.TOKEN_TELEGRAM }}
+          CHAT_ID_TELEGRAM: ${{ secrets.CHAT_ID_TELEGRAM }}
+          TOKEN_GITHUB: ${{ secrets.TOKEN_GITHUB }}
+          GIST_ID: ${{ secrets.GIST_ID }}
